@@ -2,6 +2,8 @@ using OpticalFibers
 using OpticalFibers.ModeSolvers
 using Test
 
+include("fem_input_validation.jl")
+
 
 @testset "ArrayFields" begin
      # Définir une grille et une fonction

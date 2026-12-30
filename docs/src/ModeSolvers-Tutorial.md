@@ -411,11 +411,14 @@ save("FEM2_Pz.png",fig); nothing #hide
 ![Pz for FM computed with FEM](FEM2_Pz.png)
 
 ## Photonic bandgap fiber
-Before designing a PBG fiber, one has to compute the PBG of the infinite microstructured media that constitutes the cladding. In this example the cladding is a hexagonal lattice of circular rods with a pitch of 10 µm. The rods has a diameter of 3 µm and a refractive index of 1.47 while the cladding background media has a refractive index of 1.45. To compute the PBG, the mesh must be periodic. Since the cell is highly symmetric, the computation of the bands can be restricted to the highest symmetry points of the irreducible Brillouin zone (Γ, M and K).
+First estimate the photonic bandgap of the infinite cladding on a periodic mesh. The circular rods in this hexagonal lattice have a **radius of 3 µm** (diameter 6 µm), a pitch of 10 µm and refractive index 1.47 in a background of index 1.45. These dimensions match `Cell_Hexagon2.geo` and `PBG.geo`.
+
+This example uses the default scalar formulation at Γ, M and K to estimate a starting effective index for the finite fiber. Sampling three symmetry points alone cannot establish a complete gap. Check the edges and interior of the irreducible Brillouin zone and refine the sampling for that purpose.
 ```@example 7
 using Plots, OpticalFibers, OpticalFibers.ModeSolvers
 kt,weight=compute_kt(2,:Hexagon,Irreducible=true,MeshType=:Edge,Pitch=10u"µm")
-RIP2D=x->1.47-0.02*(hypot(x[1],x[2])>=3u"µm")
+rod_radius = 3u"µm"
+RIP2D=x->1.47-0.02*(hypot(x[1],x[2])>=rod_radius)
 model = GmshDiscreteModel("../../models/Cell_Hexagon2.msh")
 lambda=(0.8:0.025:1.6)u"µm"
 mm=Matrix{Vector{Mode}}(undef,length(lambda),length(kt))
@@ -445,7 +448,7 @@ neff_approx=(max.(neff[5:18,2,7],neff[5:18,1,7])+min.(neff[5:18,2,6],1.45))/2
 interp=LinearInterpolation(lambda[5:18],neff_approx)
 model_PBG = GmshDiscreteModel("../../models/PBG.msh")
 Pitch=10u"µm"
-r_hole=3u"µm"
+r_hole=rod_radius
 pos=ring.(1:4)
 xc=vcat(first.(pos)...)*Pitch
 yc=vcat(last.(pos)...)*Pitch

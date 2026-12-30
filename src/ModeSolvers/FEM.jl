@@ -21,8 +21,8 @@ The fiber is assumed to be isotropic with a cylindrical symmetry and is describe
 function FEM1D(lambda::realLength,nu::Int64,n_fonc::Function,um::UnitfulModel;approx_neff::Real=0,neigs::Int64=1,order::Int64=2,field::Bool=false,solver::Symbol=:LU,tol::Real=0.0,verbose::Bool=false,dPML::realLength=0u"m",alphaPML::Real=10,CUDSS_matching_alg::String="algo6",CUDSS_ir_tol::Real=1E-9,CUDSS_ir_n_steps::Int=10)
     model=um.model
     PositionUnit=um.unit
-    if (lambda<=0u"m")
-        throw(DomainError(lamdba, "The wavelength lambda must be strictly positive"));
+    if !(lambda > 0u"m")
+        throw(DomainError(lambda, "The wavelength lambda must be strictly positive"));
     end
     if (nu<0)
         throw(DomainError(nu, "The azymuthal number must be positive or null"));
@@ -360,14 +360,14 @@ The fiber is assumed to be isotropic and is described with its relative permitti
 - twistPitch: twist pitch of the fiber. If Inf*u"m", the fiber is untwisted. Works for vector modes only.
 """
 function FEM2D(lambda::realLength,n_fonc::Function,um::UnitfulModel;approx_neff::Real=0,neigs::Int64=1,order::Int64=2,field::Bool=false,solver::Symbol=:LU,tol::Float64=0.0,verbose::Bool=false,dPML::realLength=0u"m",alphaPML::Real=10,boundary_tag::String="",type::Symbol=:Scalar,twistPitch::realLength=Inf*u"m",CUDSS_matching_alg::String="algo6",CUDSS_ir_tol::Real=1E-9,CUDSS_ir_n_steps::Int=10)
-    if (lambda<=0u"m")
-        throw(DomainError(lamdba, "The wavelength lambda must be strictly positive"));
+    if !(lambda > 0u"m")
+        throw(DomainError(lambda, "The wavelength lambda must be strictly positive"));
     end
     if (2 ∉ getproperty.(methods(n_fonc),:nargs))
         throw(DomainError(n_fonc, "The refractive index function must have 1 argument"));
     end
     if (num_dims(um.model)!=2)
-        throw(DomainError(model, "The model must be 2D"));
+        throw(DomainError(um.model, "The model must be 2D"));
     end
     if (neigs<=0)
         throw(DomainError(neigs, "The number of modes must be strictly positive"));
@@ -376,7 +376,7 @@ function FEM2D(lambda::realLength,n_fonc::Function,um::UnitfulModel;approx_neff:
         throw(DomainError(order, "The order must be at least 1"));
     end
     if (!(type in [:Scalar,:Vector]))
-        throw(DomainError(type, "solver must be :Scalar or :Vector"));
+        throw(DomainError(type, "type must be :Scalar or :Vector"));
     end
     if (!(solver in [:LU,:MUMPS,:CUDSS]))
         throw(DomainError(solver, "solver must be :LU, :MUMPS or :CUDSS"));
@@ -435,8 +435,8 @@ end
 function FEM2D_scalar(lambda::realLength,eps_fonc_ini::Function,um::UnitfulModel;approx_neff::Real=0,neigs::Int64=1,order::Int64=2,field::Bool=false,solver::Symbol=:LU,tol::Real=0.0,verbose::Bool=false,dPML::realLength=0u"m",alphaPML::Real=10,boundary_tag::String="",CUDSS_matching_alg::String="algo6",CUDSS_ir_tol::Real=1E-9,CUDSS_ir_n_steps::Int=10)
     model=um.model
     PositionUnit=um.unit
-    if (lambda<=0u"m")
-        throw(DomainError(lamdba, "The wavelength lambda must be strictly positive"));
+    if !(lambda > 0u"m")
+        throw(DomainError(lambda, "The wavelength lambda must be strictly positive"));
     end
     if (neigs<=0)
         throw(DomainError(neigs, "The number of modes must be strictly positive"));
@@ -671,11 +671,11 @@ end
 function FEM2D_vector_guided(lambda::realLength,eps_fonc_ini::Function,um::UnitfulModel;approx_neff::Real=0,neigs::Int64=1,order::Int64=2,field::Bool=false,solver::Symbol=:LU,tol::Real=0.0,verbose::Bool=false,boundary_tag::String="",CUDSS_matching_alg::String="algo6",CUDSS_ir_tol::Real=1E-9,CUDSS_ir_n_steps::Int=10)
     model=um.model
     PositionUnit=um.unit
-    if (lambda<=0u"m")
-        throw(DomainError(lamdba, "The wavelength lambda must be strictly positive"));
+    if !(lambda > 0u"m")
+        throw(DomainError(lambda, "The wavelength lambda must be strictly positive"));
     end
     if (neigs<=0)
-        throw(DomainError(nb, "The number of modes must be strictly positive"));
+        throw(DomainError(neigs, "The number of modes must be strictly positive"));
     end
     if (2 ∉ getproperty.(methods(eps_fonc_ini),:nargs))
         throw(DomainError(eps_fonc_ini, "The permittivity function must have 1 argument"));
@@ -796,11 +796,11 @@ end
 function FEM2D_vector_leaky(lambda::realLength,eps_fonc::Function,um::UnitfulModel;approx_neff::Real=0,neigs::Int64=1,order::Int64=2,field::Bool=false,solver::Symbol=:LU,tol::Real=0.0,verbose::Bool=false,dPML::realLength=0u"m",alphaPML::Real=10,boundary_tag::String="",twistPitch::realLength=Inf*u"m",CUDSS_matching_alg::String="algo6",CUDSS_ir_tol::Real=1E-9,CUDSS_ir_n_steps::Int=10)
     model=um.model
     PositionUnit=um.unit
-    if (lambda<=0u"m")
-        throw(DomainError(lamdba, "The wavelength lambda must be strictly positive"));
+    if !(lambda > 0u"m")
+        throw(DomainError(lambda, "The wavelength lambda must be strictly positive"));
     end
     if (neigs<=0)
-        throw(DomainError(nb, "The number of modes must be strictly positive"));
+        throw(DomainError(neigs, "The number of modes must be strictly positive"));
     end
     if (2 ∉ getproperty.(methods(eps_fonc),:nargs))
         throw(DomainError(eps_fonc, "The permittivity function must have 1 argument"));
@@ -905,11 +905,11 @@ The fiber is anisotropic and described with its relative permittivity tensor and
 function FEM2D_anisotropic(lambda::realLength,epsilon_ini::Function,mu_ini::Function,um::UnitfulModel;approx_neff::Real=0,neigs::Int64=1,order::Int64=2,field::Bool=false,solver::Symbol=:LU,tol::Float64=0.0,verbose::Bool=false,boundary_tag::String="",CUDSS_matching_alg::String="algo6",CUDSS_ir_tol::Real=1E-9,CUDSS_ir_n_steps::Int=10)
     model=um.model
     PositionUnit=um.unit
-    if (lambda<=0u"m")
-        throw(DomainError(lamdba, "The wavelength lambda must be strictly positive"));
+    if !(lambda > 0u"m")
+        throw(DomainError(lambda, "The wavelength lambda must be strictly positive"));
     end
     if (neigs<=0)
-        throw(DomainError(nb, "The number of modes must be strictly positive"));
+        throw(DomainError(neigs, "The number of modes must be strictly positive"));
     end
     if (2 ∉ getproperty.(methods(epsilon_ini),:nargs))
         throw(DomainError(epsilon_ini, "The permittivity function must have 1 argument"));
@@ -1067,17 +1067,18 @@ The fiber is isotropic and described with its relative permittivity. The mesh mu
 function FEM2D_periodic(lambda::realLength,n_fonc::Function,um::UnitfulModel;approx_neff::Real=0,neigs::Int64=1,order::Int64=3,field::Bool=false,solver::Symbol=:LU,tol::Real=0.0,verbose::Bool=false,kt::AbstractVector{<:inverseRealLength}=[0.0,0.0]u"m^-1",type::Symbol=:Scalar,CUDSS_matching_alg::String="algo6",CUDSS_ir_tol::Real=1E-9,CUDSS_ir_n_steps::Int=10)
     model=um.model
     PositionUnit=um.unit
+    if !(lambda > 0u"m")
+        throw(DomainError(lambda, "The wavelength lambda must be strictly positive"))
+    end
+    length(kt) == 2 || throw(DimensionMismatch("kt must have two components"))
     lambda_ini=lambda
     lambda=ustrip(PositionUnit,lambda)
     kt=ustrip.(PositionUnit^(-1),kt)
-    if (lambda<=0)
-        throw(DomainError(lamdba, "The wavelength lambda must be strictly positive"));
-    end
     if (neigs<=0)
         throw(DomainError(neigs, "The number of modes must be strictly positive"));
     end
-    if (first(methods(n_fonc)).nargs!=2)
-        throw(DomainError(n_fonc, "The permittivity function must have 1 argument"));
+    if (2 ∉ getproperty.(methods(n_fonc),:nargs))
+        throw(DomainError(n_fonc, "The refractive index function must have 1 argument"));
     end
     if (num_dims(model)!=2)
         throw(DomainError(model, "The model must be 2D"));
@@ -1095,7 +1096,7 @@ function FEM2D_periodic(lambda::realLength,n_fonc::Function,um::UnitfulModel;app
         throw(DomainError(tol, "The tolerance must be positive or null"));
     end
     if (!(type in [:Scalar,:Vector]))
-        throw(DomainError(solver, "solver must be :Scalar or :Vector"));
+        throw(DomainError(type, "type must be :Scalar or :Vector"));
     end
     if (CUDSS_matching_alg ∉ ["algo1","algo2","algo3","algo4","algo5","algo6"])
         throw(DomainError(CUDSS_matching_alg, "CUDSS_matching_alg must be algo1, algo2, algo3, algo4, algo5 or algo6"));
@@ -1173,7 +1174,7 @@ function FEM2D_periodic(lambda::realLength,n_fonc::Function,um::UnitfulModel;app
             sol=Vector{Mode{Nothing}}(undef,0);
             for i in axes(neff,1)
                 name=string("Mode n°",string(i));
-                push!(sol,Mode(name,neff[i],lambda));
+                push!(sol,Mode(name,neff[i],lambda_ini));
             end
         end
     else
@@ -1215,7 +1216,7 @@ function FEM2D_periodic(lambda::realLength,n_fonc::Function,um::UnitfulModel;app
             sol=Vector{Mode{Nothing}}(undef,0);
             for i in axes(neff,1)
                 name=string("Mode LP n°",string(i));
-                push!(sol,Mode(name,neff[i],lambda));
+                push!(sol,Mode(name,neff[i],lambda_ini));
             end
         end
     end
